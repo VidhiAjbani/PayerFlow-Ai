@@ -14,6 +14,8 @@ function App() {
 
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState<any[]>([]);
+  const [reviewQueue, setReviewQueue] = useState<any[]>([]);
 
   const runVerification = async () => {
     try {
@@ -22,24 +24,35 @@ function App() {
 
       const res = await fetch("http://localhost:8000/run-verification", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
 
-      if (!res.ok) {
-        throw new Error("Backend request failed");
-      }
+      if (!res.ok) throw new Error("Backend request failed");
 
       const data = await res.json();
       setResult(data);
+
+      await loadHistory();
+      await loadReviewQueue();
     } catch (error) {
       console.error(error);
       alert("Backend is not responding. Make sure FastAPI is running on port 8000.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadHistory = async () => {
+    const res = await fetch("http://localhost:8000/history");
+    const data = await res.json();
+    setHistory(data);
+  };
+
+  const loadReviewQueue = async () => {
+    const res = await fetch("http://localhost:8000/review-queue");
+    const data = await res.json();
+    setReviewQueue(data);
   };
 
   return (
@@ -103,6 +116,16 @@ function App() {
           <button onClick={runVerification} disabled={loading}>
             {loading ? "Running Agent Workflow..." : "Run Verification"}
           </button>
+
+          <div className="secondaryActions">
+            <button className="secondaryButton" onClick={loadHistory}>
+              Load History
+            </button>
+
+            <button className="secondaryButton" onClick={loadReviewQueue}>
+              Load Review Queue
+            </button>
+          </div>
         </section>
 
         <section className="card">
@@ -164,6 +187,7 @@ function App() {
 
             <div className="callBox">
               <h3>Call Summary</h3>
+              <p><b>Record ID:</b> {result.record_id}</p>
               <p><b>Payer:</b> {result.patient.payer}</p>
               <p><b>Status:</b> Completed</p>
               <p><b>Reference:</b> {result.validation_result.reference_number || "Unavailable"}</p>
@@ -204,6 +228,72 @@ function App() {
               <h2>Validation Layer</h2>
               <pre>{JSON.stringify(result.validation_result, null, 2)}</pre>
             </div>
+          </div>
+        </section>
+      )}
+
+      {history.length > 0 && (
+        <section className="card">
+          <h2>Workflow History</h2>
+          <div className="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient</th>
+                  <th>Payer</th>
+                  <th>CPT</th>
+                  <th>Scenario</th>
+                  <th>Status</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.id}</td>
+                    <td>{item.patient_name}</td>
+                    <td>{item.payer}</td>
+                    <td>{item.cpt_code}</td>
+                    <td>{item.scenario}</td>
+                    <td>{item.status}</td>
+                    <td>{item.confidence_score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {reviewQueue.length > 0 && (
+        <section className="card">
+          <h2>Human Review Queue</h2>
+          <div className="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient</th>
+                  <th>Payer</th>
+                  <th>CPT</th>
+                  <th>Scenario</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reviewQueue.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.id}</td>
+                    <td>{item.patient_name}</td>
+                    <td>{item.payer}</td>
+                    <td>{item.cpt_code}</td>
+                    <td>{item.scenario}</td>
+                    <td>{item.review_reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
       )}

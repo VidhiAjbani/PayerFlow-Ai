@@ -282,3 +282,41 @@ pre {
     grid-column: span 1;
   }
 }
+
+.secondaryActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.secondaryButton {
+  background: #e0ecff;
+  color: #1d4ed8;
+  box-shadow: none;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  text-align: left;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 12px;
+}
+
+td {
+  padding: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+tr:hover {
+  background: #f8fafc;
+}
